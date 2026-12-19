@@ -1,0 +1,1 @@
+if('serviceWorker'in navigator){if(/[?&]nosw/.test(location.search))navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));else addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
