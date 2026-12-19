@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="screen-orientation" content="landscape"><meta name="x5-orientation" content="landscape"><meta name="x5-fullscreen" content="true">
+<title>POLYRACE v2.00 beta</title>
+<link rel="stylesheet" href="css/style.css"><script src="js/boot.js"></script><script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" onerror="mpLoadPeer()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#15171a"><link rel="apple-touch-icon" href="icon-192.png">
+
+</head><body class="inmenu">
+<div id="glr" style="position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;background:radial-gradient(ellipse at 50% 62%,rgba(255,252,232,.97),rgba(255,246,205,.55) 38%,rgba(255,240,190,0) 78%);mix-blend-mode:screen"></div>
+
+<canvas id="c"></canvas><canvas id="spf"></canvas><canvas id="mr"></canvas>
+<div id="top" class="p"></div><canvas id="mm" width="170" height="96"></canvas>
+<div id="spd" class="p"></div><div id="cd"></div>
+<div class="b" id="kL" style="left:10px">◀</div><div class="b" id="kR" style="left:92px">▶</div>
+<div class="b" id="kB" style="right:92px;font-size:14px">REM</div><div class="b" id="kG" style="right:10px;font-size:14px">GAS</div>
+<div class="sl" id="gS"><i></i><b>GAS</b></div><div class="sl" id="bS"><i></i><b>REM</b></div><div id="edB"><button id="edD">Selesai</button><button id="edR">Reset</button></div><div class="b" id="kU" style="right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)">▲</div><div class="b" id="kD" style="right:92px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)">▼</div>
+<div class="b" id="kV" style="left:calc(50% - 26px);width:52px;height:52px;font-size:11px">RESET</div>
+<div class="b" id="kC" style="left:10px;top:calc(50% - 56px);bottom:auto;width:46px;height:46px;font-size:10px">CHASE</div>
+<div class="b" id="kP" style="left:10px;top:calc(50% - 112px);bottom:auto;width:46px;height:46px;font-size:15px">❚❚</div>
+<div class="b" id="kH" style="left:62px;top:calc(50% - 112px);bottom:auto;width:46px;height:46px;font-size:9px;line-height:1.15;text-align:center">LAMPU<br>AUTO</div><div class="b" id="kF" style="left:62px;top:calc(50% - 56px);bottom:auto;width:46px;height:46px;font-size:10px">FLASH</div>
+<div id="kQ" class="b" style="left:10px;top:calc(50% + 0px);bottom:auto;width:46px;height:46px;font-size:20px">?</div>
+<div id="askM" class="p" hidden style="position:fixed;left:116px;top:calc(50% - 128px);z-index:20;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;max-width:260px;touch-action:none"><button class="mb sm" style="width:auto;margin:0;padding:7px 8px;font-size:12px;min-height:34px" data-q="pos">Posisiku?</button><button class="mb sm" style="width:auto;margin:0;padding:7px 8px;font-size:12px;min-height:34px" data-q="gap">Selisih waktu?</button><button class="mb sm" style="width:auto;margin:0;padding:7px 8px;font-size:12px;min-height:34px" data-q="pit">Perlu pit?</button><button class="mb sm" style="width:auto;margin:0;padding:7px 8px;font-size:12px;min-height:34px" data-q="tyre">Ban &amp; bensin?</button><button class="mb sm" style="width:auto;margin:0;padding:7px 8px;font-size:12px;min-height:34px" data-q="wx">Cuaca?</button><button class="mb sm" style="width:auto;margin:0;padding:7px 8px;font-size:12px;min-height:34px" data-q="flag">Bendera?</button><button class="mb sm" style="width:auto;margin:0;padding:7px 8px;font-size:12px;min-height:34px" data-q="plan">Strategi?</button><button class="mb sm" style="width:auto;margin:0;padding:7px 8px;font-size:12px;min-height:34px" data-q="adv">Saranmu?</button></div>
+<div id="wh"><i></i></div>
+<div id="spec" class="p" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:6;display:flex;gap:8px;align-items:center;padding:8px 10px"><button class="mb sm" id="spB" style="width:auto;margin:0">‹</button><b id="spL">SPECTATOR</b><button class="mb sm" id="spF" style="width:auto;margin:0">›</button><button class="mb sm" id="spQ" style="width:auto;margin:0">MENU</button></div>
+<div id="pit" class="p" hidden><div class="h"><span>PITSTOP</span><span id="pt"></span></div><label>Change tire</label><div class="sg" id="pT"><button data-t="0">Soft</button><button data-t="1">Medium</button><button data-t="2">Hard</button><button data-t="3">Inter</button><button data-t="4">Wet</button></div><div class="r"><label>Fill up (10L)</label><span><b id="pFv">TIDAK</b> <span class="sw" id="pF" style="display:inline-block;vertical-align:middle"><i></i></span></span></div><div class="r"><label>Repair car <small id="pRt"></small></label><span><b id="pRv">TIDAK</b> <span class="sw" id="pRP" style="display:inline-block;vertical-align:middle"><i></i></span></span></div><button class="mb sm" id="pOK">OK</button></div>
+<div id="pz" style="display:none"><div class="sc" id="p0"><h2>PAUSE</h2><button class="mb" id="pR">LANJUT</button><button class="mb" id="pPH">📷 MODE FOTO</button><button class="mb" id="pRS">🔁 RESTART RACE</button><button class="mb" data-pg="p1">OPTION</button><button class="mb" id="pFS">FULL SCREEN</button><button class="mb sm" id="pQ">RETIRE</button></div>
+<div class="sc" id="pW" hidden><h2>BAN TERLEPAS!</h2><p class="sub" id="pWt"></p><button class="mb" id="pWP">PITSTOP (bawa ke pit &amp; repair)</button><button class="mb" id="pWS">SPECTATOR</button><button class="mb sm" id="pWQ">RETIRED (ke menu)</button></div>
+<div class="sc" id="pD" hidden><h2>DNF</h2><p class="sub">Ban habis, mobil lepas kendali</p><button class="mb" id="pDR">RESTART</button><button class="mb sm" id="pDQ">QUIT</button></div>
+<div class="sc" id="p1" hidden><h2>Option</h2><label>Setir di HP</label><div class="sg"><button data-opt="steer" data-val="btn">Tombol</button><button data-opt="steer" data-val="wheel">Setir</button></div><label>Sensitivitas setir</label><input type="range" id="sn2" min="50" max="150" step="5"><label>Gas slide</label><div class="sg"><button data-opt="gs" data-val="0">Off</button><button data-opt="gs" data-val="1">On</button></div><label>Rem slide</label><div class="sg"><button data-opt="bs" data-val="0">Off</button><button data-opt="bs" data-val="1">On</button></div><button class="mb sm" data-ed="1">Atur posisi tombol (gas · rem · setir)</button><label>Transmisi</label><div class="sg"><button data-opt="trans" data-val="auto">Automatic</button><button data-opt="trans" data-val="man">Manual</button></div><label>FX Volume</label><input type="range" id="fx2" min="0" max="100"><button class="mb sm" data-pg="p0">‹ Kembali</button></div></div>
+<div id="mn">
+<div class="sc" id="m0"><div class="logo">POLY<span>RACE</span></div><p class="sub">Car Endurance · MotoGP</p><button class="mb" data-go="offS">OFFLINE</button><button class="mb" id="mpB">ONLINE · MULTIPLAYER</button><button class="mb" data-go="modS">MODS</button><button class="mb" data-go="opS">OPTION</button></div>
+<div class="sc" id="mpS" hidden><h2>Multiplayer</h2><p class="sub" id="mpI"></p><p class="sub" id="mpVn"></p>
+<p class="sub">2-12 pemain, tanpa bot. Host memilih map &amp; kelas, pemain lain ikut dan memilih kendaraan sendiri dari kelas itu.</p>
+<label>Nama</label><input id="mpN" maxlength="12" value="Pemain">
+<p class="sub" id="mpM"></p>
+
+<div id="mpC" class="mpb"><div id="mpHome"><button class="mb mpbig" id="mpJb">🌐 Gabung teman / orang lain</button><button class="mb mpbig" id="mpCb">➕ Buat Lobby</button><button class="mb sm" id="mpSu">⚙ Atur Suspensi</button><button class="mb sm" id="mpT">TES KONEKSI</button><p class="sub" id="mpTR"></p></div>
+<div id="mpJ" hidden><b>Gabung teman / orang lain</b><button class="mb" id="mpJc">🔑 Join by code</button><div id="mpJcb" class="mpb" hidden><input id="mpK" inputmode="text" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="KODE (4 huruf)" style="text-transform:uppercase;text-align:center;letter-spacing:6px"><button class="mb" id="mpG">GABUNG</button></div><b>List server online</b><div id="mpLs" class="mpls"></div><button class="mb sm" id="mpRf">🔄 Segarkan</button><button class="mb sm" id="mpBk1">‹ Kembali</button></div>
+<div id="mpF" hidden><b>Buat Lobby</b><label>Nama room (kosong = nama pemain)</label><input id="mpRn" maxlength="24" autocomplete="off" placeholder="mis. Fachry's room"><label>Kode (isi = room privat, kosong = publik)</label><input id="mpK2" inputmode="text" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="4 huruf / kosong" style="text-transform:uppercase;text-align:center;letter-spacing:6px"><label>Group</label><div id="mpCl" class="mpb2"></div><label>Map</label><div id="mpMaps" class="mpb2"></div><button class="mb" id="mpH">CREATE LOBBY</button><button class="mb sm" id="mpBk2">‹ Kembali</button></div><button id="mpHT" hidden></button></div>
+<div id="mpHset" hidden></div>
+<div id="mpHP" class="mpb" hidden><b id="mpCode"></b><div id="mpPL"></div><p class="sub" id="mpHS"></p><button class="mb sm mpv">🚗 Pilih kendaraan</button><div id="mpOpt" style="width:100%"><label>Mode 24 Menit (24 jam dipadatkan)</label><div class="sg"><button id="mpE1">Aktif</button><button id="mpE0">Mati</button></div><div id="mpEh" hidden><label>Jam mulai: <b id="mpEv"></b></label><input type="range" id="mpEs" min="0" max="23" step="1"></div><label>Bot AI: <b id="mpBv">0</b></label><input type="range" id="mpBs" min="0" max="80" value="0"><p class="sub">Bot dijalankan oleh host dan terlihat sama di semua pemain.</p></div><button class="mb" id="mpGo">MULAI BALAP</button></div>
+<div id="mpGP" class="mpb" hidden><p class="sub" id="mpGS"></p><div id="mpGL"></div><button class="mb sm mpv">🚗 Pilih kendaraan</button></div>
+<div id="mpCh" class="mpb" hidden><b>Chat</b><div id="mpCL" style="max-height:110px;overflow:auto;font-size:13px;text-align:left"></div><div style="display:flex;gap:6px"><input id="mpCI" maxlength="80" placeholder="Ketik pesan…"><button class="mb sm" id="mpCS">Kirim</button></div></div>
+<button class="mb sm" id="mpBk">‹ Kembali</button></div>
+<div id="cinfo" hidden></div>
+<div class="sc" id="offS" hidden><h2>OFFLINE</h2><p class="sub">Main sendiri, tanpa internet &amp; tanpa multiplayer</p><button class="mb" id="crB">🏆 CAREER MODE</button><button class="mb" data-go="modeS">BALAP BEBAS</button><button class="mb" id="enB">🏁 LE MANS 24 MENIT</button><button class="mb sm" data-go="m0">‹ Kembali</button></div>
+<div class="sc" id="crC" hidden><h2>Career · Pilih Kelas</h2><p class="sub">Tiap map: Practice → Qualifying → Race. Map diacak dan tiap map hanya sekali. Daytona Speedway &amp; NASCAR tidak ikut.</p><button class="mb" id="crCont" hidden>▶ LANJUTKAN CAREER</button><div class="cd" data-cc="f1"><b>F1</b><small>21 AI · Practice 5 mnt · Quali 8 mnt · Race 30–50 lap</small></div><div class="cd" data-cc="wec"><b>WEC</b><small>62 AI (Hypercar + GT3) · Practice 10 · Quali 10 · Race 24 menit</small></div><div class="cd" data-cc="gt3"><b>GT3</b><small>99 AI · Practice 10 · Quali 10 · Race 24 menit</small></div><div class="cd" data-cc="hyp"><b>HYPERCAR</b><small>18 AI · Practice 10 · Quali 10 · Race 24 menit</small></div><button class="mb sm" data-go="offS">‹ Kembali</button></div>
+<div class="sc" id="crS" hidden><h2 id="crT">CAREER</h2><p class="sub" id="crI"></p><button class="mb" id="crGo">MULAI</button><div id="crL" class="sub"></div><button class="mb sm" id="crQ">‹ Keluar (progress tersimpan)</button><button class="mb sm" id="crR">↺ Reset career</button></div>
+<div class="sc" id="modeS"><h2>Pilih Mode</h2><div class="cd" data-mode="car"><b>CAR ENDURANCE</b><small>GT3 · Hypercar · F1 · WEC multi-class</small></div><div class="cd" data-mode="moto"><b>MotoGP</b><small>Balap motor, miring di tikungan</small></div><button class="mb sm" data-go="offS">‹ Kembali</button></div>
+<div class="sc" id="clsS"><h2>Pilih Kelas</h2><div class="cd" data-cls="gt3"><b>GT3</b><small>6 mobil GT3 seperti biasa</small></div><div class="cd" data-cls="hyp"><b>HYPERCAR</b><small>Prototipe ungu, jauh lebih kencang</small></div><div class="cd" data-cls="lmp"><b>LMP</b><small>Satu desain prototipe, 18 tim &amp; livery sponsor</small></div><div class="cd" data-cls="f1"><b>F1</b><small>Open-wheel, downforce besar, paling kencang di tikungan</small></div><div class="cd" data-cls="nascar"><b>NASCAR</b><small>Stock car berat, drafting &amp; balapan rapat di oval Daytona</small></div><div class="cd" data-cls="wec"><b>WEC</b><small>Hypercar + LMP + GT3 satu trek, klasemen per kelas. Pilih LMP lewat tim LMP di mobil nomor 1 hypercar</small></div><button class="mb sm" data-go="mapS">‹ Kembali</button></div>
+<div class="sc" id="mapS"><h2>Pilih Map</h2><div class="cd" data-map="monza"><b>MONZA</b><small>Autodromo Nazionale Monza · Italia · 5,8 km</small></div><div class="cd" data-map="eifel"><b>EIFEL RING</b><small>Trek hutan bergelombang naik-turun ala Nordschleife · 8,8 km</small></div><div class="cd" data-map="bay"><b>SUNSET BAY</b><small>Trek pantai mengalir, tikungan lebar &amp; cepat · 6,7 km</small></div><div class="cd" data-map="alp"><b>ALPINE RUSH</b><small>Trek pegunungan, tanjakan &amp; hairpin sempit · 7,3 km</small></div><div class="cd" data-map="grand"><b>GRAND ENDURANCE</b><small>Sirkuit raksasa ala 24 Jam, sapuan cepat naik-turun · 22 km</small></div><div class="cd" data-map="lemans"><b>LE MANS · CIRCUIT DE LA SARTHE</b><small>Sirkuit 24 Jam Le Mans · Prancis · 13,97 km · Mulsanne Straight</small></div><div class="cd" data-map="sprint"><b>SPRINT RIDGE</b><small>Sirkuit sedang, sapuan cepat &amp; tikungan teknis · 12 km</small></div><div class="cd" data-map="nascar"><b>DAYTONA · SUPERSPEEDWAY</b><small>Oval NASCAR · 4,02 km · tikungan miring 31° · tri-oval</small></div><div class="cd" data-map="daytona"><b>DAYTONA · ROAD COURSE</b><small>Sirkuit GT/Endurance · 5,73 km · infield + banking oval · khusus mobil touring (bukan NASCAR)</small></div><div class="cd" data-map="hill1"><b>KAMEN PASS</b><small>Hairpin &amp; tikungan U kecil, banking 10°, bukit naik-turun + lurus</small></div><div class="cd" data-map="hill2"><b>SERPENT CLIFF</b><small>Layout beda: hairpin, banking 10°, gelombang &amp; lurus</small></div><div class="cd" data-map="mtn"><b>GUNUNG ASCENT</b><small>Mendaki gunung lalu gelombang naik-turun + tikungan U</small></div><button class="mb sm" data-go="modeS">‹ Kembali</button></div>
+<div class="sc" id="suS" hidden><h2>Setup Suspensi</h2><div class="sub">Atur sebelum start. Pegas depan lebih keras = understeer, pegas belakang lebih keras = oversteer.</div>
+<label>Pegas depan <b id="suFv"></b></label><input type="range" id="suF" min="0" max="100" step="1">
+<label>Pegas belakang <b id="suRv"></b></label><input type="range" id="suR" min="0" max="100" step="1">
+<label>Ride height <b id="suHv"></b></label><input type="range" id="suH" min="0" max="100" step="1">
+<div id="suBal" class="cd" style="margin-top:6px"></div><div class="sub" id="suTip"></div>
+<button class="mb" id="suG">MULAI RACE</button><button class="mb sm" id="suZ">RESET SETUP</button><button class="mb sm" id="suB">‹ Kembali</button></div>
+<div class="sc" id="modS" hidden><h2>Mods</h2><button class="mb" data-go="modMapS">MAP (GTR2 / rFactor)</button><button class="mb" data-go="modCarS">MOBIL 3D (.glb / .zip)</button><button class="mb sm" data-go="m0">‹ Kembali</button></div>
+<div class="sc" id="modCarS" hidden><h2>Mobil 3D</h2><button class="mb" id="glbImp">IMPOR (.glb / .zip)</button><input type="file" id="glbF" accept=".glb,.zip,application/zip,model/gltf-binary" multiple hidden><p class="sub" id="glbMsg"></p><div id="glbL" style="width:100%;display:flex;flex-direction:column;gap:8px"></div><p class="sub">Livery dipakai dari model 3D. Mobil pemain detail penuh, mobil AI memakai versi ringan otomatis. Hanya .glb (FBX/RAR belum didukung).</p><button class="mb sm" data-go="modS">‹ Kembali</button></div><div class="sc" id="modMapS" hidden><h2>Map Mod</h2><button class="mb" id="modImp">IMPORT (.zip / .rar / .AIW)</button><p class="sub" id="modMsg"></p><div id="modL" style="width:100%;display:flex;flex-direction:column;gap:8px"></div><p class="sub">Yang diambil hanya jalur jalanan (dari file .AIW di dalam zip). Gedung, pohon &amp; scenery tidak ikut.</p><button class="mb sm" data-go="modS">‹ Kembali</button></div>
+<div class="sc" id="carS"><h2 id="ct">Pilih Mobil</h2><div id="cl"></div><div id="tmW" style="width:100%"><label>Tim &amp; livery sponsor</label><div id="tmL"></div></div><label>Warna dasar (opsional)</label><div id="pr"></div><label>Ban awal</label><div class="sg"><button data-opt="tire" data-val="0">Soft</button><button data-opt="tire" data-val="1">Medium</button><button data-opt="tire" data-val="2">Hard</button></div><p class="sub">Soft 6 lap · Medium 13 lap · Hard 17 lap<br>Cuaca berubah saat balapan: hujan ringan pakai Inter, hujan deras pakai Wet (ganti di pit)</p><p class="sub" id="enI" hidden>🏁 Le Mans 24 Menit · 62 mobil (21 Hypercar + 41 GT3) · ban &amp; bahan bakar perlu pit stop</p><div id="wxC" style="width:100%"><label>Cuaca balapan</label><div class="sg" style="flex-wrap:wrap"><button data-opt="wx" data-val="a">Acak</button><button data-opt="wx" data-val="c">Cerah</button><button data-opt="wx" data-val="r1">Hujan ringan</button><button data-opt="wx" data-val="r2">Hujan deras</button><button data-opt="wx" data-val="f">Kabut</button><button data-opt="wx" data-val="r1f">Ringan + kabut</button><button data-opt="wx" data-val="r2f">Deras + kabut</button><button data-opt="wx" data-val="s">Badai petir</button><button data-opt="wx" data-val="sf">Badai + kabut</button></div></div><div id="scC" style="width:100%"><label>Ukuran map</label><div class="sg"><button data-opt="sc" data-val="0">Auto</button><button data-opt="sc" data-val="1">1×</button><button data-opt="sc" data-val="1.5">1,5×</button><button data-opt="sc" data-val="2">2×</button><button data-opt="sc" data-val="3">3×</button></div><p class="sub">Map lebih besar = lebih luas untuk balapan bareng teman. Berubah → game dimuat ulang.</p></div><div id="e24C" style="width:100%"><label>Mode 24 Menit (24 jam dipadatkan)</label><div class="sg"><button data-opt="e24" data-val="1">Aktif</button><button data-opt="e24" data-val="0">Mati</button></div><div id="e24W" hidden><label>Jam mulai balapan: <b id="ehv"></b></label><input type="range" id="eh" min="0" max="23" step="1"><p class="sub">24 menit nyata = 24 jam di game. Siang-malam berputar, ban &amp; bensin perlu pit stop.</p></div></div><label id="lpL">Putaran: <b id="lvv"></b></label><input type="range" id="lp" min="1" max="99"><label id="npL">Lawan AI: <b id="npv"></b></label><input type="range" id="np" min="0" max="99"><label>Tabrakan antar AI</label><div class="sg"><button data-opt="aicol" data-val="1">Aktif</button><button data-opt="aicol" data-val="0">Mati</button></div><button class="mb" id="bgo">START RACE</button><button class="mb sm" data-go="mpS">✔ Pakai untuk Multiplayer</button><button class="mb sm" id="bk" data-go="clsS">‹ Kembali</button></div>
+<div class="sc" id="opS"><h2>Option</h2><button class="mb" data-go="ctS">CONTROL</button><button class="mb" data-go="auS">AUDIO</button><button class="mb" data-go="dpS">DISPLAY</button><button class="mb sm" data-go="m0">‹ Kembali</button></div>
+<div class="sc" id="auS"><h2>Audio</h2><label>FX: <b id="fxv"></b></label><input type="range" id="fx" min="0" max="100"><p class="sub">Suara mesin selalu menyala. Geser untuk mengatur volume FX.</p><button class="mb sm" data-go="opS">‹ Kembali</button></div>
+<div class="sc" id="dpS"><h2>Display</h2><div style="display:flex;align-items:center;justify-content:space-between;width:100%"><label>FULL SCREEN</label><span class="sw" id="fsw"><i></i></span></div><div style="display:flex;align-items:center;justify-content:space-between;width:100%"><label>SIKLUS SIANG-MALAM (24 menit)</label><span class="sw" id="dnsw"><i></i></span></div><div style="width:100%"><label>GRAFIK</label><div class="sg" id="gfxG"><button data-opt="gfx" data-val="poly">Poly</button><button data-opt="gfx" data-val="low">Low</button><button data-opt="gfx" data-val="med">Medium</button><button data-opt="gfx" data-val="high">High</button></div><p class="sub" id="gfxI" style="margin-top:6px"></p></div><div style="width:100%"><label>SOFTBODY</label><div class="sg"><button data-opt="sb" data-val="off">Off</button><button data-opt="sb" data-val="low">Low</button><button data-opt="sb" data-val="med">Medium</button><button data-opt="sb" data-val="real">Realistic</button></div><p class="sub" id="sbI" style="margin-top:6px"></p></div><button class="mb sm" data-go="opS">‹ Kembali</button></div>
+<div class="sc" id="ctS"><h2>Control</h2>
+<label>Setir di HP</label><div class="sg"><button data-opt="steer" data-val="btn">Tombol</button><button data-opt="steer" data-val="wheel">Setir</button></div>
+<label>Sensitivitas setir: <b id="sv"></b></label><input type="range" id="sn" min="50" max="150" step="5">
+<label>Gas slide</label><div class="sg"><button data-opt="gs" data-val="0">Off</button><button data-opt="gs" data-val="1">On</button></div><label>Rem slide</label><div class="sg"><button data-opt="bs" data-val="0">Off</button><button data-opt="bs" data-val="1">On</button></div><button class="mb sm" data-ed="1">Atur posisi tombol (gas · rem · setir)</button><label>Transmisi (lawan AI selalu Automatic)</label><div class="sg"><button data-opt="trans" data-val="auto">Automatic</button><button data-opt="trans" data-val="man">Manual</button></div>
+
+<button class="mb" data-go="gdS">Control Guide</button><button class="mb sm" data-go="opS">‹ Kembali</button></div>
+<div class="sc" id="gdS"><h2>Control Guide</h2><div class="gd"><span>← →  /  A D</span><em>Belok</em><span>↑  /  W</span><em>Gas</em><span>↓  /  S  /  Spasi</span><em>Rem</em><span>E</span><em>Naik gigi (Manual)</em><span>Q</span><em>Turun gigi (Manual)</em><span>R</span><em>Mundur</em><span>C</span><em>Ganti kamera (Chase · Hood · Roof · Bumper · Cockpit)</em><span>M</span><em>Cermin belakang</em><span>1 2 3 / F / Enter</span><em>Menu pit: ban / bensin / OK</em></div><p class="sub">Di HP: tombol atau setir layar, plus tombol ▲ ▼ untuk gigi manual.</p><button class="mb sm" data-go="ctS">‹ Kembali</button></div>
+</div>
+<div id="ov" style="display:none"><div id="card">
+
+
+</div></div>
+<div id="rpB" hidden><div class="rr"><button id="rpP">❚❚</button><button id="rpL">⏪10</button><button id="rpF">10⏩</button><input type="range" id="rpS" min="0" max="1" step="0.05" value="0"><span id="rpT">0:00 / 0:00</span></div><div class="rr"><button id="rpV">‹ Mobil</button><b id="rpC"></b><button id="rpN">Mobil ›</button><button id="rpK">📷</button><button id="rpX">1x</button></div></div><button id="rpM" hidden>☰ MENU</button><div id="cin"><i></i><i></i></div><div id="ptm" hidden></div><div id="cht" hidden></div><button id="chT" hidden>💬</button><div id="chB" hidden><input id="chI" maxlength="80" placeholder="Ketik pesan…"><button id="chS">Kirim</button></div>
+<script src="js/engine-sounds.js"></script>
+<script src="js/liveries.js"></script>
+<script src="js/game.js"></script><script src="js/sw-register.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="js/car-loader.js"></script>
+<script src="js/fisika-v2.js"></script>
+
+
+<script src="js/layar-penuh.js"></script>
+<div id="phUI" hidden><div id="phPad"></div>
+<button class="phb" id="phH" title="Sembunyikan UI">👁</button>
+<div class="phg" id="phBar"><button class="phb" id="phS">📷</button><button class="phb" id="phM">DRONE</button><button class="phb" id="phC">SINEMATIK</button><label class="phl">UI <input id="phO" type="range" min="8" max="100" value="100"></label><button class="phb" id="phX">✕</button></div>
+<div class="phg" id="phCar"><button class="phb" id="phL">&lt;</button><span id="phN">KAMU</span><button class="phb" id="phR">&gt;</button></div>
+<div id="phDr" hidden><div id="phJ"><div id="phK"></div></div><div id="phUD"><button class="phb" id="phU">▲</button><button class="phb" id="phD">▼</button></div><div id="phVl">Kecepatan <input id="phV" type="range" min="10" max="400" value="70"></div></div>
+</div>
+<div id="rad"><div id="flg"></div></div>
+<script src="js/mod-map.js"></script>
+<script src="js/mode-foto.js"></script>
+<script src="js/radio-restart.js"></script>
+<script src="js/opsi-24jam-mp.js"></script>
+<script src="js/radar-dan-drone.js"></script>
+<script src="js/v26-speedometer.js"></script>
+<script src="js/v27-tombol-keyboard.js"></script>
+<script src="js/v28-setir-pedal.js"></script>
+<script src="js/v37-kit-aero.js"></script>
+<script src="js/v200-glb-importer.js"></script>
+</body></html>

@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cek file PolyRace</title>
+<body style="font:14px system-ui;background:#111;color:#eee;padding:12px"><h3>Cek file PolyRace</h3><pre id=o>memeriksa...</pre><script>
+(async()=>{const o=document.getElementById('o');let ok=0,bad=[];const log=t=>o.textContent=t;
+const chk=async u=>{try{const r=await fetch(u,{cache:'no-store'});if(r.ok){ok++;return r}}catch(e){}bad.push(u)};
+const cars=await (await chk('models/cars.json')||{json:async()=>[]}).json();
+for(const c of cars)for(const part of['car','ai']){log('cek '+c.key+' '+part+' ... OK:'+ok+' hilang:'+bad.length);
+ const r=await chk('models/'+c.key+'.'+part+'.bin');if(!r)continue;
+ try{const ab=await r.arrayBuffer();const s=new Blob([ab]).stream().pipeThrough(new DecompressionStream('deflate'));const u=new Uint8Array(await new Response(s).arrayBuffer());
+  const ml=new DataView(u.buffer).getUint32(0,true);const man=JSON.parse(new TextDecoder().decode(u.subarray(4,4+ml)));
+  for(const t of man.tex)if(t.f)await chk(t.f)}catch(e){bad.push(c.key+'.'+part+' rusak: '+e.message)}}
+log('SELESAI\nfile OK: '+ok+'\nBERMASALAH: '+bad.length+'\n'+bad.join('\n'))})();
+</script>
