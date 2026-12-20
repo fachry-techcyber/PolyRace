@@ -29,7 +29,7 @@
 <div class="sc" id="pD" hidden><h2>DNF</h2><p class="sub">Ban habis, mobil lepas kendali</p><button class="mb" id="pDR">RESTART</button><button class="mb sm" id="pDQ">QUIT</button></div>
 <div class="sc" id="p1" hidden><h2>Option</h2><label>Setir di HP</label><div class="sg"><button data-opt="steer" data-val="btn">Tombol</button><button data-opt="steer" data-val="wheel">Setir</button></div><label>Sensitivitas setir</label><input type="range" id="sn2" min="50" max="150" step="5"><label>Gas slide</label><div class="sg"><button data-opt="gs" data-val="0">Off</button><button data-opt="gs" data-val="1">On</button></div><label>Rem slide</label><div class="sg"><button data-opt="bs" data-val="0">Off</button><button data-opt="bs" data-val="1">On</button></div><button class="mb sm" data-ed="1">Atur posisi tombol (gas · rem · setir)</button><label>Transmisi</label><div class="sg"><button data-opt="trans" data-val="auto">Automatic</button><button data-opt="trans" data-val="man">Manual</button></div><label>FX Volume</label><input type="range" id="fx2" min="0" max="100"><button class="mb sm" data-pg="p0">‹ Kembali</button></div></div>
 <div id="mn">
-<div class="sc" id="m0"><div class="logo">POLY<span>RACE</span></div><p class="sub">Car Endurance · MotoGP</p><button class="mb" data-go="offS">OFFLINE</button><button class="mb" id="mpB">ONLINE · MULTIPLAYER</button><button class="mb" data-go="modS">MODS</button><button class="mb" data-go="opS">OPTION</button></div>
+<div class="sc" id="m0"><div class="logo">POLY<span>RACE</span></div><p class="sub">Car Endurance · MotoGP</p><button class="mb" data-go="offS">SINGLE PLAYER</button><button class="mb" id="mpB">MULTIPLAYER</button><button class="mb" data-go="modS">MODS</button><button class="mb" data-go="opS">OPTION</button></div>
 <div class="sc" id="mpS" hidden><h2>Multiplayer</h2><p class="sub" id="mpI"></p><p class="sub" id="mpVn"></p>
 <p class="sub">2-12 pemain, tanpa bot. Host memilih map &amp; kelas, pemain lain ikut dan memilih kendaraan sendiri dari kelas itu.</p>
 <label>Nama</label><input id="mpN" maxlength="12" value="Pemain">
@@ -44,7 +44,7 @@
 <div id="mpCh" class="mpb" hidden><b>Chat</b><div id="mpCL" style="max-height:110px;overflow:auto;font-size:13px;text-align:left"></div><div style="display:flex;gap:6px"><input id="mpCI" maxlength="80" placeholder="Ketik pesan…"><button class="mb sm" id="mpCS">Kirim</button></div></div>
 <button class="mb sm" id="mpBk">‹ Kembali</button></div>
 <div id="cinfo" hidden></div>
-<div class="sc" id="offS" hidden><h2>OFFLINE</h2><p class="sub">Main sendiri, tanpa internet &amp; tanpa multiplayer</p><button class="mb" id="crB">🏆 CAREER MODE</button><button class="mb" data-go="modeS">BALAP BEBAS</button><button class="mb" id="enB">🏁 LE MANS 24 MENIT</button><button class="mb sm" data-go="m0">‹ Kembali</button></div>
+<div class="sc" id="offS" hidden><h2>SINGLE PLAYER</h2><p class="sub">Main sendiri melawan AI</p><button class="mb" id="crB">🏆 CAREER MODE</button><button class="mb" data-go="modeS">BALAP BEBAS</button><button class="mb" id="enB">🏁 LE MANS 24 MENIT</button><button class="mb sm" data-go="m0">‹ Kembali</button></div>
 <div class="sc" id="crC" hidden><h2>Career · Pilih Kelas</h2><p class="sub">Tiap map: Practice → Qualifying → Race. Map diacak dan tiap map hanya sekali. Daytona Speedway &amp; NASCAR tidak ikut.</p><button class="mb" id="crCont" hidden>▶ LANJUTKAN CAREER</button><div class="cd" data-cc="f1"><b>F1</b><small>21 AI · Practice 5 mnt · Quali 8 mnt · Race 30–50 lap</small></div><div class="cd" data-cc="wec"><b>WEC</b><small>62 AI (Hypercar + GT3) · Practice 10 · Quali 10 · Race 24 menit</small></div><div class="cd" data-cc="gt3"><b>GT3</b><small>99 AI · Practice 10 · Quali 10 · Race 24 menit</small></div><div class="cd" data-cc="hyp"><b>HYPERCAR</b><small>18 AI · Practice 10 · Quali 10 · Race 24 menit</small></div><button class="mb sm" data-go="offS">‹ Kembali</button></div>
 <div class="sc" id="crS" hidden><h2 id="crT">CAREER</h2><p class="sub" id="crI"></p><button class="mb" id="crGo">MULAI</button><div id="crL" class="sub"></div><button class="mb sm" id="crQ">‹ Keluar (progress tersimpan)</button><button class="mb sm" id="crR">↺ Reset career</button></div>
 <div class="sc" id="modeS"><h2>Pilih Mode</h2><div class="cd" data-mode="car"><b>CAR ENDURANCE</b><small>GT3 · Hypercar · F1 · WEC multi-class</small></div><div class="cd" data-mode="moto"><b>MotoGP</b><small>Balap motor, miring di tikungan</small></div><button class="mb sm" data-go="offS">‹ Kembali</button></div>
@@ -121,4 +121,5 @@
 <script src="js/v28-setir-pedal.js"></script>
 <script src="js/v37-kit-aero.js"></script>
 <script src="js/v200-glb-importer.js"></script>
+<script src="js/i18n.js"></script>
 </body></html>
