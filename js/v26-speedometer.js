@@ -31,13 +31,25 @@ function uiApply(){for(const id of UIIDS){const e=document.getElementById(id);if
   const bk=ct.querySelector('button[data-go]');bk?ct.insertBefore(row,bk):ct.appendChild(row);
   const sw=(id,key,fn)=>{const e=row.querySelector(id);e.classList.toggle('on',!!V26[key]);e.onclick=()=>{V26[key]=V26[key]?0:1;e.classList.toggle('on',!!V26[key]);v26save();if(fn)fn()}};
   sw('#tiltSw','tilt',()=>{if(V26.tilt&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})});sw('#invSw','inv')}}
-let TL2=0;addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||!V26.tilt)return;const a=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180,sx=g.x*Math.cos(a)+g.y*Math.sin(a),sy=-g.x*Math.sin(a)+g.y*Math.cos(a);TL2=Math.max(-1,Math.min(1,Math.atan2(sx,sy)/.7*(V26.inv?-1:1)))});
+let TL2=0,TLs=null,TLt=0;addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||!V26.tilt)return;const a=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180,sx=g.x*Math.cos(a)+g.y*Math.sin(a),sy=-g.x*Math.sin(a)+g.y*Math.cos(a),ang=Math.atan2(sx,sy)*(V26.inv?-1:1);
+ /* tilt halus: low-pass berbasis waktu (buang getar sensor) + zona mati ±3° + kurva lembut (dekat tengah halus, tikungan tajam tetap bisa penuh) */
+ const t=performance.now(),dt=Math.min(.1,Math.max(.004,(t-TLt)/1000||.016));TLt=t;TLs=TLs===null?ang:TLs+(ang-TLs)*(1-Math.exp(-dt/.07));
+ const dz=.05,mx=.62,o=Math.min(1,Math.max(0,Math.abs(TLs)-dz)/(mx-dz));TL2=Math.sign(TLs)*Math.pow(o,1.55)});
 // gamepad + tilt -> ip (input game). Hanya menimpa saat perangkat itu aktif, keyboard/layar sentuh tetap jalan.
-let PADON=0;
-setInterval(()=>{try{const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(g=>g&&g.connected),tl=V26.tilt&&Math.abs(TL2)>.04;let ax=0,act=0;
- if(gp){const dz=v=>Math.abs(v)<.08?0:v,x=dz(padRead(gp,'st')),rt=padRead(gp,'gas'),lt=padRead(gp,'brk');
-  if(x||rt>.05||lt>.05||gp.buttons.some(b=>b.pressed)){act=1;ax=x;ip.gsT=1;ip.GA=rt;ip.bsT=1;ip.BA=lt;ip.U=gp.buttons[5]&&gp.buttons[5].pressed?1:0;ip.D=gp.buttons[4]&&gp.buttons[4].pressed?1:0;ip.V=gp.buttons[3]&&gp.buttons[3].pressed?1:0}}
- if(!act&&tl){act=1;ax=TL2}
- if(act){ip.pad=1;ip.A=ax;PADON=1}else if(PADON){PADON=0;ip.pad=0;ip.A=0;ip.gsT=0;ip.bsT=0;ip.GA=ip.BA=0}}catch(_){}},16);
+let PADON=0,PF=0,PBT={};
+const dzr=(v,d)=>{const a=Math.abs(v);return a<d?0:Math.sign(v)*(a-d)/(1-d)};   // zona mati dengan penskalaan ulang (tanpa lompatan)
+const pEdge=(gp,i)=>{const p=!!(gp.buttons[i]&&gp.buttons[i].pressed),w=PBT[i];PBT[i]=p;return p&&!w};
+setInterval(()=>{try{const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(g=>g&&g.connected),tl=V26.tilt&&Math.abs(TL2)>.02;let ax=0,act=0,src=0;
+ if(gp){const wheel=!!(V26.pm&&V26.pm.st);let x=padRead(gp,'st');
+  x=wheel?dzr(x,.012):Math.sign(x)*Math.pow(Math.abs(dzr(x,.1)),1.4);   // setir fisik: linear; stick analog: zona mati 10% + kurva halus
+  if(!x&&!wheel){const dl=gp.buttons[14]&&gp.buttons[14].pressed,dr=gp.buttons[15]&&gp.buttons[15].pressed;if(dl||dr)x=(dr?1:0)-(dl?1:0);else if(gp.mapping==='standard'){const rx=dzr(gp.axes[2]||0,.15);if(rx)x=rx*.8}}
+  const rt=padRead(gp,'gas'),lt=padRead(gp,'brk'),eB=pEdge(gp,1),eX=pEdge(gp,2),eS=pEdge(gp,9),fa=!!(gp.buttons[0]&&gp.buttons[0].pressed);
+  if(eS&&typeof setPause==='function')setPause(!(paused||MPP));   // Start = pause
+  if(eB&&typeof setCam==='function')setCam(((+opt.cam||0)+1)%4);   // B = ganti kamera
+  if(eX&&typeof setLM==='function')setLM((PLM+1)%3);   // X = lampu AUTO/ON/OFF
+  if(fa&&!pit.on){ip.F=1;PF=1}else if(PF){ip.F=0;PF=0}   // A = flash lampu
+  if(x||rt>.03||lt>.03||gp.buttons.some(b=>b.pressed)){act=1;ax=x;ip.gsT=1;ip.GA=rt;ip.bsT=1;ip.BA=lt;ip.U=gp.buttons[5]&&gp.buttons[5].pressed?1:0;ip.D=gp.buttons[4]&&gp.buttons[4].pressed?1:0;ip.V=gp.buttons[3]&&gp.buttons[3].pressed?1:0}}
+ if(!act&&tl){act=1;ax=TL2;src=1}
+ if(act){ip.pad=1;ip.A=ax;ip.tl=src;PADON=1}else if(PADON){PADON=0;ip.pad=0;ip.tl=0;ip.A=0;ip.gsT=0;ip.bsT=0;ip.GA=ip.BA=0}}catch(_){}},16);
 addEventListener('resize',uiApply);setInterval(uiApply,1500);
 {const st=document.createElement('style');st.textContent='body.rp #mr{display:none!important}';document.head.appendChild(st)}

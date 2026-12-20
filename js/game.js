@@ -301,7 +301,7 @@ const TXC=(w,fn,rx,ry)=>{const c=document.createElement('canvas');c.width=c.heig
   MKM=new Map();
 const SPU={p:{value:[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]},d:{value:[new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1),new THREE.Vector3(0,0,-1)]},i:{value:[0,0,0]}};
 function spPatch(m){m.onBeforeCompile=s=>{s.uniforms.spP=SPU.p;s.uniforms.spD=SPU.d;s.uniforms.spI=SPU.i;s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
- s.fragmentShader='varying vec3 vWP;uniform vec3 spP[3];uniform vec3 spD[3];uniform float spI[3];\n'+s.fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*outgoingLight,\s*diffuseColor\.a\s*\);/,'float sl=0.;for(int k=0;k<3;k++){if(spI[k]>0.){vec3 Lv=vWP-spP[k];float dd=length(Lv);float cs=dot(Lv/dd,spD[k]);sl+=spI[k]*smoothstep(.55,.93,cs)*(1.-smoothstep(40.,480.,dd))*smoothstep(4.,30.,dd);}}outgoingLight+=diffuseColor.rgb*sl*.55;gl_FragColor=vec4(outgoingLight,diffuseColor.a);')};m.customProgramCacheKey=()=>'spl';m.needsUpdate=true}
+ s.fragmentShader='varying vec3 vWP;uniform vec3 spP[3];uniform vec3 spD[3];uniform float spI[3];\n'+s.fragmentShader.replace(/gl_FragColor\s*=\s*vec4\(\s*outgoingLight,\s*diffuseColor\.a\s*\);/,'float sl=0.;for(int k=0;k<3;k++){if(spI[k]>0.){vec3 Lv=vWP-spP[k];float dd=length(Lv);float cs=dot(Lv/dd,spD[k]);sl+=spI[k]*smoothstep(.8,.985,cs)*(1.-smoothstep(30.,380.,dd))*smoothstep(4.,30.,dd);}}outgoingLight+=diffuseColor.rgb*sl*.42;gl_FragColor=vec4(outgoingLight,diffuseColor.a);')};m.customProgramCacheKey=()=>'spl';m.needsUpdate=true}
 function mk(pos,cl,idx,wl){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.setIndex(idx);
   const uv=[];for(let q=0;q<pos.length;q+=3)wl?uv.push((pos[q]+pos[q+2])/28,pos[q+1]/7):uv.push(pos[q]/46,pos[q+2]/46);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   const r=cl[0],gg=cl[1],b=cl[2],tx=gg>r*1.25&&gg>b*1.25?TXG:(r>.7&&gg>.62&&b<.66&&r-b>.15?TXS:TXA);let mt=MKM.get(tx);
@@ -455,7 +455,7 @@ function anim(m,v,de,br,pt,ro,nr=true){const u=m.userData;u.sp=(u.sp||0)+v*FD/3;
   if(u.dw){u.dm.visible=nr;u.dw.visible=!nr;if(u.bG)u.bG.visible=nr;if(u.int)u.int.visible=nr}
   if(u.bk){const t=Math.max(-1.05,Math.min(1.05,-Math.atan(ro*32.5)));u.ln=(u.ln||0)+(t-(u.ln||0))*.2;ro=u.ln}
   u.wh.forEach((w,i)=>{if(u.bk)w[1].visible=!(u.cw&&u.cw[i]);else w[0].visible=nr&&!(u.lw&&u.lw[i])&&!(u.cw&&u.cw[i]);w[1].rotation.x=-u.sp;if(i<(u.bk?1:2))w[0].rotation.y=-de});
-  u.tl.emissiveIntensity=.35+NL*.6+br*1.6;if(u.lt){const on=lOn(u),fo=!!u.fo;u.lt[0].visible=on&&!u.hlx;if(u.lt[0].material===HLM||u.lt[0].material===HLF)u.lt[0].material=fo?HLF:HLM;u.lt[1].visible=on&&nr&&!u.hlx;for(let q=2;q<u.lt.length;q++){const b=u.lt[q];b.visible=on&&nr&&!u.hlx;b.material=fo?BEAMF:BEAMM}}m.rotation.x=pt;m.rotation.z=ro}
+  {const lo=lOn(u);u.tl.emissiveIntensity=(lo?1.5:.35+NL*.6)+br*2.2;if(typeof tailGlow==='function')tailGlow(m,u,lo,br)}if(u.lt){const on=lOn(u),fo=!!u.fo;u.lt[0].visible=on&&!u.hlx;if(u.lt[0].material===HLM||u.lt[0].material===HLF)u.lt[0].material=fo?HLF:HLM;u.lt[1].visible=on&&nr&&!u.hlx;for(let q=2;q<u.lt.length;q++){const b=u.lt[q];b.visible=on&&nr&&!u.hlx;b.material=fo?BEAMF:BEAMM}}m.rotation.x=pt;m.rotation.z=ro}
 // ===== 6 model mobil GT3: geometri digabung per bagian supaya ringan untuk 23 mobil =====
 const SP=[
 {n:'Mercedes-AMG GT3',w:11.5,bp:[[16,2.2],[16.8,2.9,16.2,3.3],[5,4.6],[-14,4.9],[-16,4.5],[-16,2.2]],cp:[[5,4.8],[1.5,7],[-.5,8.2],[-6,8.3],[-11,6.8],[-14,4.8]],wg:[16,9.6,14.6],gr:0,c:0xc9ced4,a:0x00d2be},
@@ -849,13 +849,13 @@ function aiLook(e,j){const cl=e.k===4?'n':e.k===3?'f':e.k===1?(opt.cls==='lmp'||
   if(!LVALL[ck]){const L=[];for(let t=0;t<20;t++)M.forEach(m=>{const T=cl==='l'?TEAMS_LMP:teamsOf(m);if(T[t])L.push([m,T[t]]);else if(t===0)L.push([m,T[0]])});LVALL[ck]=L}
   const L=LVALL[ck],it=L[j%L.length];return{k:it[0],t:it[1]}}
 // ===== CAHAYA LAMPU: berkas kerucut + genangan cahaya di aspal (pemain & AI) + spotlight asli untuk mobil terdekat =====
-const BEAMG=new THREE.CylinderGeometry(34,1.6,200,18,1,true).rotateX(-Math.PI/2).translate(0,0,-100),
+const BEAMG=new THREE.CylinderGeometry(20,1.2,170,18,1,true).rotateX(-Math.PI/2).translate(0,0,-85),
  BEAMM=new THREE.MeshBasicMaterial({color:0xfff0c8,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,opacity:0,alphaMap:(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#000');g.addColorStop(.45,'#3a3a3a');g.addColorStop(.88,'#a8a8a8');g.addColorStop(1,'#4a4a4a');x.fillStyle=g;x.fillRect(0,0,4,128);return new THREE.CanvasTexture(c)})()});
-const BEAMF=BEAMM.clone();BEAMF.opacity=.5;   // berkas lampu jauh saat flash: terang walau siang
+const BEAMF=BEAMM.clone();BEAMF.opacity=.28;   // berkas lampu jauh saat flash: terang walau siang
 const HLF=new THREE.MeshBasicMaterial({color:0xffffff}),LV=()=>Math.max(NL,(WX.F||0)*.85),lOn=u=>u.lm===1||(u.lm!==2&&LV()>.28)||!!u.fo;   // lampu efektif menyala?
 function lvBeams(G){G.HL.computeBoundingBox();const b=G.HL.boundingBox,y=(b.min.y+b.max.y)/2,z=b.min.z-.4,xs=b.max.x>3?[-b.max.x*.72,b.max.x*.72]:[0];return xs.map(x=>{const m=new THREE.Mesh(BEAMG,BEAMM);m.position.set(x,y,z);m.rotation.x=.035;m.renderOrder=2;return m})}
-const SPL=[0,1,2].map(()=>{const l=new THREE.SpotLight(0xfff1d6,0,520,.85,.9,1);l.target=new THREE.Object3D();return l});let SPON=0,SPT=0;const _sv=new THREE.Vector3(),_st=new THREE.Vector3();
-function lightStep(){const now=performance.now();if(now===SPT)return;SPT=now;BEAMM.opacity=((opt.gfx==='med'||opt.gfx==='high')?.11:.2)*Math.max(.35,Math.min(1,LV()*1.3));
+const SPL=[0,1,2].map(()=>{const l=new THREE.SpotLight(0xfff1d6,0,420,.6,.85,1);l.target=new THREE.Object3D();return l});let SPON=0,SPT=0;const _sv=new THREE.Vector3(),_st=new THREE.Vector3();
+function lightStep(){const now=performance.now();if(now===SPT)return;SPT=now;BEAMM.opacity=((opt.gfx==='med'||opt.gfx==='high')?.04:.07)*Math.max(.35,Math.min(1,LV()*1.3));
   const want=LV()>.28&&(opt.gfx==='med'||opt.gfx==='high');
   if(want!==!!SPON){SPON=want?1:0;for(const l of SPL){if(want)scene.add(l,l.target);else scene.remove(l,l.target)}}
   if(!want){SPU.i.value[0]=SPU.i.value[1]=SPU.i.value[2]=0;return}
@@ -863,7 +863,7 @@ function lightStep(){const now=performance.now();if(now===SPT)return;SPT=now;BEA
   if(st!=='menu'&&pcar&&!(pcar.userData.hlx)&&lOn(pcar.userData))c.push(pcar);
   const nb=acars.filter(m=>m.visible&&m.userData.lt&&!m.userData.hlx&&lOn(m.userData)).map(m=>[(m.position.x-cp.x)**2+(m.position.z-cp.z)**2,m]).sort((a,b)=>a[0]-b[0]);
   for(const q of nb){if(c.length>=SPL.length)break;c.push(q[1])}
-  SPL.forEach((l,i)=>{const m=c[i];if(!m){l.intensity=0;SPU.i.value[i]=0;return}m.updateMatrixWorld();l.position.copy(_sv.set(0,4.5,-20).applyMatrix4(m.matrixWorld));l.target.position.copy(_st.set(0,0,-150).applyMatrix4(m.matrixWorld));l.target.updateMatrixWorld();l.intensity=(i?.7:1.1)*I*(m.userData.fo?2.4:1);SPU.p.value[i].copy(l.position);SPU.d.value[i].copy(l.target.position).sub(l.position).normalize();SPU.i.value[i]=Math.min(1.6,l.intensity)})}
+  SPL.forEach((l,i)=>{const m=c[i];if(!m){l.intensity=0;SPU.i.value[i]=0;return}m.updateMatrixWorld();l.position.copy(_sv.set(0,4.5,-20).applyMatrix4(m.matrixWorld));l.target.position.copy(_st.set(0,0,-150).applyMatrix4(m.matrixWorld));l.target.updateMatrixWorld();l.intensity=(i?.4:.6)*I*(m.userData.fo?2:1);SPU.p.value[i].copy(l.position);SPU.d.value[i].copy(l.target.position).sub(l.position).normalize();SPU.i.value[i]=Math.min(.9,l.intensity)})}
 let pcar=mkCar(0,SP[0].c,SP[0].a,63,true);scene.add(pcar);
 let acars=[];
 function rs(){W=innerWidth;SH=innerHeight;renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(devicePixelRatio||1,window.PRQ||1.5));renderer.setSize(W,SH,false);cam.aspect=W/SH;cam.updateProjectionMatrix()}
@@ -1396,7 +1396,7 @@ function update(dt){crewStep(dt);plLights(dt);
     pl.x=X[i0]+NX[i0]*o1;pl.y=Y[i0]+NY[i0]*o1;pl.a=Math.atan2(TX[i0],-TY[i0]);pl.vx=pl.vy=0;pl.w=0;pl.g=0;pl.sht=0;pl.th=pl.br=0;pl.sk=0;pl.i=i0;pl.rs=3;ca=pl.a}
   pl.vp=ip.V;if(pl.rs>0)pl.rs-=dt;if(pl.gh>0)pl.gh-=dt;if(pl.cr){plCrash(dt);return}
   const k=race&&!pl.dnf?ip:(pl.dnf?{L:0,R:0,G:0,B:0}:{L:0,R:0,G:0,B:1});
-  {const dg=k.R-k.L,wl=(opt.steer==='wheel'||ip.pad)&&race&&!pl.dnf&&ip.A,t=Math.max(-1,Math.min(1,(wl?ip.A:dg)*opt.sens));pl.ss+=(t-pl.ss)*Math.min(1,dt*(wl?12:t?4.5:8))}
+  {const dg=k.R-k.L,wl=(opt.steer==='wheel'||ip.pad)&&race&&!pl.dnf&&ip.A,t=Math.max(-1,Math.min(1,(wl?ip.A:dg)*opt.sens));pl.ss+=(t-pl.ss)*Math.min(1,dt*(wl?(ip.tl?9:12):t?4.5:8))}
   let a=pl.a,fx=Math.sin(a),fy=-Math.cos(a),rx=Math.cos(a),ry=Math.sin(a);
   let vf=pl.vx*fx+pl.vy*fy,vl=pl.vx*rx+pl.vy*ry;
   const o=(pl.x-X[pl.i])*NX[pl.i]+(pl.y-Y[pl.i])*NY[pl.i],sf=pitRd(pl.i,o)?[1,0]:surf(o,wxL()),off=sf[0]<.8,ld=lf(pl.i,Math.hypot(pl.vx,pl.vy));if(bikeSlip(off,sf,dt))return;
@@ -2125,7 +2125,7 @@ function dayNight(dt){
   HEMI.intensity=.2+.75*Ds;HEMI.color.setRGB(.55+.45*Ds,.62+.38*Ds,1);dl.intensity=.07+.53*Ds;dl.color.setRGB(.6+.4*Ds,.7+.3*Ds,1);dl.position.set(Math.cos(a)*300,Math.max(60,400*e+60),100);
   const r=Math.min(1,(.15+.85*Ds)*(1+tw*.15)),g=Math.min(1,(.18+.82*Ds)*(1-tw*.1)),b=Math.min(1,(.32+.68*Ds)*(1-tw*.25));
   TM.forEach(m=>m.color.setRGB(r,g,b));GRM.color.setRGB(GRB.r*r,GRB.g*g,GRB.b*b);
-  POOLM.opacity=.9*Math.min(1,LV()*1.3);lightStep();STR.material.opacity=Math.max(0,NL-.4)*1.6;if(GFX)GFX.sky(a,dt);wxVis(dt)}
+  POOLM.opacity=.5*Math.min(1,LV()*1.3);lightStep();STR.material.opacity=Math.max(0,NL-.4)*1.6;if(GFX)GFX.sky(a,dt);wxVis(dt)}
 const RGY=new THREE.Color(0x626b76),_g2=new THREE.Color(),RC=1100,RB=240,RP=new Float32Array(RC*6),RD=[],RG=new THREE.BufferGeometry();
 for(let i=0;i<RC;i++)RD.push([(Math.random()-.5)*RB*2,Math.random()*160,(Math.random()-.5)*RB*2]);
 RG.setAttribute('position',new THREE.BufferAttribute(RP,3));
@@ -2266,7 +2266,7 @@ function sky(a,dt){
   dl.position.copy(S.ld).multiplyScalar(400);dl.position.y=Math.max(60,dl.position.y);
   const r=Math.min(1,(.15+.85*B)*(1+W*.12)),g=Math.min(1,(.18+.82*B)*(1-W*.08)),b=Math.min(1,(.32+.68*B)*(1-W*.3));
   TM.forEach(m=>m.color.setRGB(r,g,b));GRM.color.setRGB(GRB.r*r,GRB.g*g,GRB.b*b);
-  POOLM.opacity=.9*Math.min(1,LV()*1.3);lightStep();STR.material.opacity=Math.max(0,NL-.4)*1.6;
+  POOLM.opacity=.5*Math.min(1,LV()*1.3);lightStep();STR.material.opacity=Math.max(0,NL-.4)*1.6;
   skyU.hz.value.copy(S.hz);skyU.zn.value.copy(S.zn);skyU.sd.value.copy(S.sun);skyU.sc.value.copy(SC);skyU.k.value=sm(-.15,.1,S.es)*(1-.7*rr)}
 const _c1=new THREE.Color(),NC=new THREE.Color(.07,.09,.16);
 function pre(){
