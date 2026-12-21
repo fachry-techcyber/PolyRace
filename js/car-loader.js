@@ -114,13 +114,15 @@ function dress(g,full,cid,lv,num){
   else{aiMat();AM=lvMat(u,null,true);pkA.man.parts.forEach(p=>{if(p.g==='am')addA(B,p,AM);else if(p.g==='ag')addA(B,p,CX.ag);else if(p.g==='at')addA(B,p,u.tl);else if(p.g==='ax')addA(B,p,mkM(p,u,false));else if(p.g==='bm')addA(B2,p,AM);else if(p.g==='am2')addA(B3,p,AM)})}
   B.position.y=dy*S;g.add(B);u.glbB=B;B2.visible=false;B2.position.y=dy*S;g.add(B2);u.glbB2=B2;keep.add(B2);B3.visible=false;B3.position.y=dy*S;g.add(B3);u.glbB3=B3;keep.add(B3);u.lv=1;
   if(!st){const names=Object.keys(cw.wc),used={};
+    /* BAN & PELEK = buatan game (bukan dari model 3D): ukuran diambil dari roda model, desain sama untuk semua mobil + cincin warna kompon ban */
+    const wdim=()=>{let R=0,Wd=0;pkA.man.parts.forEach(p=>{if(/^a?w[LR][FR]$/.test(p.g)&&p.pmn&&p.pmx){const r=Math.max(p.pmx[1]-p.pmn[1],p.pmx[2]-p.pmn[2])/2;if(r>R){R=r;Wd=p.pmx[0]-p.pmn[0]}}});return[R||cw.r||.36,Wd||(cw.r||.36)]},wd=wdim(),sr=wd[0]*S/3,sx=Math.max(.8,Math.min(1.15,wd[1]*S/2.8));
+    u.wSr=sr;u.wSx=sx;
     u.wh.forEach(([w,sp])=>{keep.add(w);let best=null,bd=1e12;names.forEach(n=>{if(used[n])return;const c=cw.wc[n],dx=c[0]*S-w.position.x,dz=c[2]*S-w.position.z,dd=dx*dx+dz*dz;if(dd<bd){bd=dd;best=n}});used[best]=1;
       const c=cw.wc[best];w.position.set(c[0]*S,(c[1]+dy)*S,c[2]*S);while(sp.children.length)sp.remove(sp.children[0]);
-      if(full)pkC.man.parts.forEach(p=>{if(p.g===best&&p.l===0)addP(p.sp?sp:w,p,u,true,cm)});
-      else{const spA=new THREE.Group();sp.add(spA);pkA.man.parts.forEach(p=>{if(p.g==='a'+best)addA(spA,p,AM)});u.glbW.push({w,sp,spA,best})}})}
+      sp.add(new THREE.Mesh(u.G.W,MD));w.scale.set(sx,sr,sr)})}
   (u.lt||[]).slice(1).forEach(o=>keep.add(o));
   g.children.slice().forEach(c=>{if(keep.has(c)||c.geometry===SDG)return;hid(c)});
-  ['bP','bA','bT','dm','bG','dw','int'].forEach(k=>hid(u[k]));hid(u.dw);(u.rg||[]).forEach(hid);(u.lt||[]).slice(0,1).forEach(hid);
+  ['bP','bA','bT','dm','bG','dw','int'].forEach(k=>hid(u[k]));hid(u.dw);(u.lt||[]).slice(0,1).forEach(hid);
   u.glb=1;if(full)warm()}
 async function ensureCar(cid,quiet){if(CX.car[cid])return CX.car[cid];if(CX.loading[cid])return CX.loading[cid];
   const nm=(CX.list.find(r=>r.key===cid)||{}).name||'mobil';if(!quiet)show('Memuat '+nm);

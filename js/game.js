@@ -539,7 +539,7 @@ function geosNA(k){   // stock car: bodi lebar, kabin tinggi, spoiler belakang, 
    for(let i=0;i<5;i++)X(D,bx(3.0,.05,.14),0x2a2d33,0,7.28,-10.9+i*.65);
    X(A,bx(15.8,.14,.5),0,0,1.22,-22.9)}
   for(const L of[P,A,D,GG,HLl,T])L.forEach(e=>e[0].scale(CSC[0],CSC[1],CSC[2]));
-  const DW=D.concat(GG);WP(k).forEach(p=>wp(DW,p[0],3,p[1]));wp(W,0,0,0);
+  const DW=D.concat(GG);WP(k).forEach(p=>wp(DW,p[0],3,p[1]));wpN(W,0,0,0);
   return GC[k]={P:mrg(P),A:mrg(A),D:mrg(D),GL:GG.length?mrg(GG):null,DW:mrg(DW),W:mrg(W),HL:mrg(HLl),T:mrg(T)}}
 function geosF1(k){
   const P=[],A=[],D=[],W=[],bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d),DK=0x15171a,X=(L,g,c,x,y,z,rx)=>ad(L,g,c,x,y,z,rx),
@@ -579,7 +579,7 @@ function geosF1(k){
   const wp=(L,x,y,z)=>{ad(L,new THREE.CylinderGeometry(3,3,2.8,16).rotateZ(Math.PI/2),0x141414,x,y,z);ad(L,new THREE.CylinderGeometry(2.1,2.1,2.9,14).rotateZ(Math.PI/2),0xc8ccd2,x,y,z);for(let q=0;q<5;q++)ad(L,bx(2.9,.4,4.2).rotateX(q*Math.PI/5),0x15171a,x,y,z)};
   const HLl=[[bx(1,.5,.5).translate(0,2.2,-19),0xffffff]],T=[[bx(1.5,2.2,.5).translate(0,2.7,19.9),0],[bx(.35,2.6,.35).translate(-6.7,5.6,21.2),0],[bx(.35,2.6,.35).translate(6.7,5.6,21.2),0]];   // lampu hujan tengah + lampu merah di endplate
   for(const L of[P,A,D,HLl,T])L.forEach(e=>e[0].scale(CSC[0],CSC[1],CSC[2]));
-  const DW=D.slice();WP(k).forEach(p=>wp(DW,p[0],3,p[1]));wp(W,0,0,0);
+  const DW=D.slice();WP(k).forEach(p=>wp(DW,p[0],3,p[1]));wpN(W,0,0,0);
   return GC[k]={P:mrg(P),A:mrg(A),D:mrg(D),DW:mrg(DW),W:mrg(W),HL:mrg(HLl),T:mrg(T)}}
 // kontur bp -> titik (kurva kuadratik disampel); dipakai untuk menempelkan detail muka/kap tepat di permukaan bodi (kontur + bevel .6)
 function bpPts(bp){const o=[[bp[0][0],bp[0][1]]];for(let i=1;i<bp.length;i++){const a=bp[i-1],b=bp[i],p0=a.length>2?[a[2],a[3]]:[a[0],a[1]];if(b.length>2){for(let t=1;t<=8;t++){const u=t/8,v=1-u;o.push([v*v*p0[0]+2*v*u*b[0]+u*u*b[2],v*v*p0[1]+2*v*u*b[1]+u*u*b[3]])}}else o.push([b[0],b[1]])}return o}
@@ -619,7 +619,7 @@ function geos(k){
     (s.hc||[]).forEach(q=>{const z=q[4],d=q[2],yf=TS(-z+d/2)+.6,yr=TS(-z-d/2)+.6;mk(q,z,(yf+yr)/2+q[1]/2-.06+(q[5]||0),-Math.atan2(yr-yf,d))})}
   if(!HLl.length)[-1,1].forEach(m=>hput([3,.8,.5,4.6,4.8,.9,4],m,nf,1));
   for(const L of[P,A,D,GG,HLl])L.forEach(e=>e[0].scale(CSC[0],CSC[1],CSC[2]));
-  const DW=D.concat(GG);WP(k).forEach(p=>wp(DW,p[0],3,p[1]));wp(W,0,0,0);
+  const DW=D.concat(GG);WP(k).forEach(p=>wp(DW,p[0],3,p[1]));wpN(W,0,0,0);
   return GC[k]={P:mrg(P),A:mrg(A),D:mrg(D),GL:GG.length?mrg(GG):null,DW:mrg(DW),W:mrg(W),HL:mrg(HLl),T:tlg(s,tz).scale(CSC[0],CSC[1],CSC[2])}}
 function mdFlake(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFp=position;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vFp;').replace('#include <color_fragment>','#include <color_fragment>\nfloat fn=fract(sin(dot(floor(vFp*5.),vec3(12.9898,78.233,37.719)))*43758.5453);diffuseColor.rgb*=.9+.2*fn;')};return m}
@@ -634,6 +634,18 @@ function mrg(L){const ps=[],ns=[],cs=[],c=new THREE.Color();
     for(let i=0;i<p.length;i+=3){ps.push(p[i],p[i+1],p[i+2]);ns.push(n[i],n[i+1],n[i+2]);cs.push(c.r,c.g,c.b)}});
   const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));m.setAttribute('normal',new THREE.Float32BufferAttribute(ns,3));m.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));return m}
 const ad=(L,g,h,x,y,z,rx)=>{if(rx)g.rotateX(rx);g.translate(x,y,z);L.push([g,h])};
+/* ===== BAN & PELEK BUATAN GAME (dipakai di SEMUA mobil, bukan dari model 3D): ban bahu membulat + alur tapak, bibir pelek perak,
+   jari-jari emas, mur kunci merah, cakram rem. Cincin warna kompon (Soft merah, Medium kuning, dst) dipasang terpisah di sisi luar ban ===== */
+function wpN(L,x,y,z){const PI=Math.PI,cy=(r,h,s,o)=>new THREE.CylinderGeometry(r,r,h,s||20,1,!!o).rotateZ(PI/2),bxg=(a,b,c)=>new THREE.BoxGeometry(a,b,c),
+  pr=[[1.95,-1.3],[2.2,-1.39],[2.6,-1.4],[2.86,-1.3],[2.97,-.98],[3,-.63],[3,.63],[2.97,.98],[2.86,1.3],[2.6,1.4],[2.2,1.39],[1.95,1.3]].map(p=>new THREE.Vector2(p[0],p[1]));
+  ad(L,new THREE.LatheGeometry(pr,22).rotateZ(PI/2),0x151517,x,y,z);
+  for(const gx of[-.72,0,.72])ad(L,cy(3.02,.11,22,true),0x060607,x+gx,y,z);
+  for(const s of[-1,1]){
+    ad(L,cy(2.02,.2,22,true),0xd0d4db,x+s*1.3,y,z);
+    ad(L,new THREE.CircleGeometry(1.95,22).rotateY(s*PI/2),0x0f1012,x+s*1.04,y,z);
+    for(let q=0;q<8;q++)ad(L,bxg(.16,1.65,.3).translate(0,1.1,0).rotateX(q*PI/4),0xc9a24b,x+s*1.12,y,z);
+    ad(L,cy(.6,.34,14),0x9096a0,x+s*1.2,y,z);ad(L,cy(.3,.2,10),0xd8261b,x+s*1.37,y,z)}
+  ad(L,cy(1.55,.22,22),0x5c6068,x,y,z);ad(L,cy(.95,.5,14),0x3a3d42,x,y,z)}
 function geosOld(k){
   if(GC[k])return GC[k];
   const s=SP[k],P=[],A=[],D=[],W=[],wg=s.wg,t2=s.cp[2],t3=s.cp[3],bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
@@ -647,7 +659,7 @@ function geosOld(k){
   ad(D,bx(12,1.4,3.2),0x15171a,0,2.5,16,-.25);ad(D,bx(13,.5,2.6),0x15171a,0,1.5,-16.5);
   GR[s.gr].forEach(q=>ad(D,bx(q[0],q[1],.5),0x0b0b0b,q[2],q[3],-16.7));
   const wp=(L,x,y,z)=>{ad(L,new THREE.CylinderGeometry(3,3,2.8,16).rotateZ(Math.PI/2),0x141414,x,y,z);ad(L,new THREE.CylinderGeometry(2.1,2.1,2.9,14).rotateZ(Math.PI/2),0xc8ccd2,x,y,z);for(let q=0;q<5;q++)ad(L,bx(2.9,.4,4.2).rotateX(q*Math.PI/5),0x15171a,x,y,z)};
-  const DW=D.slice();[[-6.5,-10.5],[6.5,-10.5],[-6.5,10.5],[6.5,10.5]].forEach(p=>wp(DW,p[0],3,p[1]));wp(W,0,0,0);
+  const DW=D.slice();[[-6.5,-10.5],[6.5,-10.5],[-6.5,10.5],[6.5,10.5]].forEach(p=>wp(DW,p[0],3,p[1]));wpN(W,0,0,0);
   return GC[k]={P:mrg(P),A:mrg(A),D:mrg(D),DW:mrg(DW),W:mrg(W)}}
 const HLM=new THREE.MeshBasicMaterial({color:0xfff2c4}),BHL=new THREE.SphereGeometry(.8,8,6).translate(0,5.6,-8.3),
   POOLG=new THREE.PlaneGeometry(58,250).rotateX(-Math.PI/2).translate(0,.7,-146),
@@ -1625,7 +1637,7 @@ function cinfoUp(){const e=$('cinfo');if(!e||$('carS').hidden)return;const i=opt
 function buildTeams(){const i=opt.car,bk=KD(i)===2;$('tmW').hidden=bk;if(bk)return;const L=teamsOf(i);if((opt.team|0)>=L.length)opt.team=0;
   $('tmL').innerHTML=L.map((t,q)=>'<div class="cd tm" data-team="'+q+'"><i style="background:'+hx(t.c)+'"><u style="background:'+hx(t.a)+'"></u></i><b>'+esc(t.n)+'</b></div>').join('')}
 function mark(){
-  if(!SBD[opt.sb])opt.sb='real';{const e=$('sbI');if(e)e.textContent=SBD[opt.sb]}
+  
   if(!{poly:1,low:1,med:1,high:1}[opt.gfx])opt.gfx='poly';{const e=$('gfxI');if(e)e.textContent=GFXD[opt.gfx]}if(GFX)GFX.sync();
   {const e=$('dnsw');if(e)e.classList.toggle('on',opt.dn!==0&&opt.dn!=='0')}
   document.body.dataset.st=opt.steer;document.body.dataset.tr=opt.trans;document.body.dataset.gs=String(opt.gs)==='1'?1:0;document.body.dataset.bs=String(opt.bs)==='1'?1:0;
@@ -1767,8 +1779,8 @@ function mkMan(suit,role){
   up.add(new THREE.Mesh(G.torso,MVM),armL,armR);g.add(legL,legR,up);
   const tg=manTool(role);if(tg){const tool=new THREE.Mesh(tg,MVM);tool.position.set(0,-5.2,0);armR.add(tool)}
   return{g,up,legL,legR,armL,armR,role,x:0,z:0,wps:[],walk:0,face:0,prop:null,prop2:null,done:0,ln:0}}
-function mkWProp(m,t,side){const g=new THREE.Group(),inner=new THREE.Mesh(m.userData.G.W,MD),rg=new THREE.Mesh(RGG,TRM[t]||TRM[1]);
-  g.rotation.order='YXZ';g.add(inner);if(!m.userData.bk){rg.position.x=side*1.43;rg.rotation.y=side*Math.PI/2;g.add(rg)}scene.add(g);return{g,inner}}
+function mkWProp(m,t,side){const u=m.userData,g=new THREE.Group(),inner=new THREE.Mesh(u.G.W,MD),rg=new THREE.Mesh(RGG,TRM[t]||TRM[1]);
+  g.rotation.order='YXZ';g.add(inner);if(!u.bk){rg.position.x=side*1.43;rg.rotation.y=side*Math.PI/2;g.add(rg)}if(u.wSr)g.scale.set(u.wSx,u.wSr,u.wSr);scene.add(g);return{g,inner}}
 // ===== KRU PIT PER KELAS (player & bot) =====
 // F1: 20 kru, 4 ganti ban, 2 dtk, dongkrak manual depan+belakang | WEC/GT3/Hypercar/NASCAR: 11 kru, 2 ganti ban, 18 dtk, piston udara di samping, bensin 7 dtk dulu
 // MotoGP: 5 kru, 2 ganti ban, 7 dtk, standar depan+belakang di as roda. Urutan: PERBAIKI (palu) -> ISI BENSIN -> GANTI BAN
@@ -1783,7 +1795,7 @@ function svcLogic(E,isP){const el=E.svT-E.sv;if(!(E.svT<500))return;const rep=E.
   if(E.tt>0&&!E.tm&&el>=rep+ft+E.tt*.9){E.tm=1;if(isP){if(pit.t>=0)pl.tire=pit.t}else if(E.nt!=null)E.tire=E.nt}}
 function crewNew(E,body,isP,m){
   const s=E.sx,a0=Math.atan2(TX[s],-TY[s]),P0x=X[s]+NX[s]*PSD*SLC,P0y=Y[s]+NY[s]*PSD*SLC,fx=Math.sin(a0),fy=-Math.cos(a0),rx=Math.cos(a0),ry=Math.sin(a0),
-    fw=(lx,lf)=>({x:P0x+rx*lx+fx*lf,z:P0y+ry*lx+fy*lf}),u=m.userData,bk=!!u.bk,kd=bk?2:body.k,P=pfOf(kd),wh=bk?[[0,-6.9],[0,6.8]]:WP(u.kk),hw=bk?0:SP[u.kk].w/2*CSC[0],
+    fw=(lx,lf)=>({x:P0x+rx*lx+fx*lf,z:P0y+ry*lx+fy*lf}),u=m.userData,bk=!!u.bk,kd=bk?2:body.k,P=pfOf(kd),wh=bk?[[0,-6.9],[0,6.8]]:u.wh.map(q=>[q[0].position.x,q[0].position.z,q[0].position.y]),hw=bk?0:SP[u.kk].w/2*CSC[0],
     col=u.bP&&u.bP.material&&u.bP.material.color?u.bP.material.color:new THREE.Color(0x2a5bd7),suit=new THREE.MeshPhongMaterial({color:col}),men=[],ex=[],
     cr={E,body,isP,m,men,ex,st:0,t:0,s,a0,fw,bk,kd,wh,hw,pis:[],props:{},t0:isP?pl.tire:E.tire,t1:isP?(pit.t>=0?pit.t:pl.tire):(E.nt!=null?E.nt:E.tire)},
     sd0=x=>Math.sign(x)||PSD,far=sd=>sd!==PSD,L=[],spot=(q,i)=>bk?fw(PSD*10,-wh[i][1]):fw(q.sd*(Math.abs(wh[i][0])+4.8),-wh[i][1]);
@@ -1816,12 +1828,18 @@ function crewNew(E,body,isP,m){
 // animasi satu roda: g<0 belum disentuh, 0..1 sedang dikerjakan, >1 selesai. Ban lama copot & menggelinding keluar, ban baru dipasang
 function wAnim(cr,i,g,dt){
   const m=cr.m,u=m.userData,w=cr.wh[i],sd=cr.bk?PSD:(Math.sign(w[0])||1),P=cr.props,b=cr.fw(w[0],-w[1]),lh=w[1]<0?u.lf:u.lr,rx=Math.cos(cr.a0),ry=Math.sin(cr.a0),
-    put=(p,off,y,tz)=>{const cx=b.x+rx*sd*off,cz=b.z+ry*sd*off;p.g.position.set(cx,hxy(cx,cz,cr.s)+y,cz);p.g.rotation.set(0,-cr.a0,sd*tz)};
+    hr=w[2]||3,fl=1.4*(u.wSx||1),   // tinggi poros roda & setengah lebar ban (sesuai mobil)
+    put=(p,off,y,tz)=>{const cx=b.x+rx*sd*off,cz=b.z+ry*sd*off;p.g.position.set(cx,hxy(cx,cz,cr.s)+y,cz);p.g.rotation.set(0,-cr.a0,sd*tz)},
+    sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
   u.cw[i]=g>=.14&&g<.86?1:0;
+  // ban lama: mur dilepas (ditarik lurus dari hub) -> diangkat & dibawa keluar -> diletakkan rebah dan bergoyang kecil
   if(g>=.14){let o=P['o'+i];if(!o){o=P['o'+i]=mkWProp(m,cr.t0,sd);cr.ex.push(o.g)}
-    const k=Math.min(1,(g-.14)/.36);put(o,15*k,1.4+(3+lh-1.4)*(1-k)+Math.sin(k*Math.PI)*3,k*Math.PI/2);o.inner.rotation.x+=dt*10*(1-k)}
+    const k=Math.min(1,(g-.14)/.36),pop=Math.min(1,(g-.14)/.05),ke=sm(k),off=2.5*pop+12.5*ke,y=fl+(hr+lh-fl)*(1-ke)+Math.sin(ke*Math.PI)*4,land=g>.5?Math.sin((g-.5)*55)*Math.exp(-(g-.5)*14)*.16:0;
+    put(o,off,y,ke*Math.PI/2+land);o.inner.rotation.x+=dt*10*(1-ke)}
+  // ban baru: meluncur rebah ke mobil, lalu diangkat & ditegakkan ke hub, baru dipasang
   let n=P['n'+i];
-  if(g>=.5&&g<.86){if(!n){n=P['n'+i]=mkWProp(m,cr.t1,sd);cr.ex.push(n.g)}const k=(g-.5)/.36,e=k*k*(3-2*k);put(n,15*(1-e),1.4+(3+lh-1.4)*e,(1-e)*Math.PI/2)}
+  if(g>=.5&&g<.86){if(!n){n=P['n'+i]=mkWProp(m,cr.t1,sd);cr.ex.push(n.g)}
+    const k=(g-.5)/.36,e1=sm(k/.55),e2=sm((k-.5)/.5);put(n,15*(1-e1),fl+(hr+lh-fl)*e2,(1-e2)*Math.PI/2)}
   else if(n){scene.remove(n.g);delete P['n'+i]}
   if(g>=.86&&u.rg&&u.rg[i])u.rg[i].material=TRM[cr.t1]||TRM[1]}
 function crewStep(dt){
